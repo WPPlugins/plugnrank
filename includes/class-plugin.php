@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace PlugnRank;
 
+if (! defined('ABSPATH')) {
+    exit;
+}
+
 require_once __DIR__ . '/class-options.php';
 require_once __DIR__ . '/class-check-result.php';
 require_once __DIR__ . '/class-api-result.php';

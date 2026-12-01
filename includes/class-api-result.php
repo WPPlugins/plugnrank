@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace PlugnRank;
 
+if (! defined('ABSPATH')) {
+    exit;
+}
+
 final class ApiResult
 {
     public const CONNECTED = 'connected';

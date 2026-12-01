@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace PlugnRank;
 
+if (! defined('ABSPATH')) {
+    exit;
+}
+
 /**
  * @see Tests\AdminPageTest
  */
@@ -194,7 +198,7 @@ final class AdminPage
 
             <div class="plugnrank-actions">
                 <?php if ($result->fixAction !== null) { ?>
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return window.confirm(<?php echo esc_attr((string) wp_json_encode($this->fixConfirmation($result->fixAction))); ?>);">
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return window.confirm(<?php echo esc_attr((string) wp_json_encode($this->fixConfirmation($result->fixAction), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)); ?>);">
                         <input type="hidden" name="action" value="<?php echo esc_attr(Fixes::ACTION); ?>">
                         <input type="hidden" name="fix" value="<?php echo esc_attr($result->fixAction); ?>">
                         <?php wp_nonce_field(Fixes::nonceAction($result->fixAction)); ?>
@@ -217,13 +221,13 @@ final class AdminPage
             Fixes::POSTS_PAGE => __('A página Blog foi definida como página de posts.', 'plugnrank'),
             Fixes::SEARCH_VISIBILITY => __('O blog agora está visível para mecanismos de busca.', 'plugnrank'),
         ];
-        $fixed = isset($_GET['plugnrank_fixed']) && is_string($_GET['plugnrank_fixed']) ? sanitize_key(wp_unslash($_GET['plugnrank_fixed'])) : '';
+        $fixed = isset($_GET['plugnrank_fixed']) && is_string($_GET['plugnrank_fixed']) ? sanitize_key(wp_unslash($_GET['plugnrank_fixed'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect after a nonce-checked action.
 
         if (isset($fixMessages[$fixed])) {
             $this->printNotice('success', $fixMessages[$fixed]);
         }
 
-        if (isset($_GET['plugnrank_saved'])) {
+        if (isset($_GET['plugnrank_saved'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect after a nonce-checked action.
             $this->printNotice('success', __('Chave salva.', 'plugnrank'));
         }
     }

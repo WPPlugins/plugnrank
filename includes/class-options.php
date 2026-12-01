@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace PlugnRank;
 
+if (! defined('ABSPATH')) {
+    exit;
+}
+
 final class Options
 {
     public static function string(string $name): string

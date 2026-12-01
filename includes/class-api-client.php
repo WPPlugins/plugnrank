@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace PlugnRank;
 
+if (! defined('ABSPATH')) {
+    exit;
+}
+
 /**
  * @see Tests\ApiClientTest
  */
@@ -68,6 +72,8 @@ final class ApiClient
                 'Accept' => 'application/json',
                 'Authorization' => "Bearer {$siteKey}",
             ],
+            'redirection' => 0,
+            'limit_response_size' => 65536,
         ]);
 
         if (is_wp_error($response)) {
