@@ -1,0 +1,84 @@
+.plugnrank .plugnrank-verdict,
+.plugnrank .plugnrank-issue,
+.plugnrank .plugnrank-card,
+.plugnrank .plugnrank-passed {
+    max-width: 960px;
+    margin: 16px 0;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-left-width: 4px;
+}
+
+.plugnrank .plugnrank-verdict h2,
+.plugnrank .plugnrank-card h2 {
+    margin-top: 0;
+}
+
+.plugnrank .plugnrank-verdict--connected {
+    border-left-color: #00a32a;
+}
+
+.plugnrank .plugnrank-verdict--connected_with_warnings,
+.plugnrank .plugnrank-issue--warning {
+    border-left-color: #dba617;
+}
+
+.plugnrank .plugnrank-verdict--disconnected,
+.plugnrank .plugnrank-issue--error {
+    border-left-color: #d63638;
+}
+
+.plugnrank .plugnrank-issue h3 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 0;
+}
+
+.plugnrank .plugnrank-badge {
+    padding: 2px 8px;
+    font-size: 12px;
+    border-radius: 999px;
+    background: #f0f0f1;
+}
+
+.plugnrank .plugnrank-issue--error .plugnrank-badge {
+    color: #8a2424;
+    background: #fcf0f1;
+}
+
+.plugnrank .plugnrank-issue--warning .plugnrank-badge {
+    color: #6e4e00;
+    background: #fcf9e8;
+}
+
+.plugnrank .plugnrank-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.plugnrank .plugnrank-actions form {
+    margin: 0;
+}
+
+.plugnrank .plugnrank-passed summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.plugnrank .plugnrank-passed .dashicons-yes-alt {
+    color: #00a32a;
+}
+
+.plugnrank .plugnrank-passed .description {
+    display: block;
+    margin-left: 24px;
+}
+
+.plugnrank .plugnrank-card input[type="password"] {
+    max-width: 100%;
+    margin-right: 8px;
+}
