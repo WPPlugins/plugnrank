@@ -84,7 +84,7 @@ final class Diagnostics
         }
 
         if (! $status->isConnected()) {
-            return [$this->apiFailureCheck($status->state())];
+            return [$this->apiFailureCheck($status)];
         }
 
         $results = [
@@ -173,8 +173,10 @@ final class Diagnostics
         );
     }
 
-    private function apiFailureCheck(string $state): CheckResult
+    private function apiFailureCheck(ApiResult $status): CheckResult
     {
+        $state = $status->state();
+
         if ($state === ApiResult::INVALID_KEY) {
             return CheckResult::error(
                 'api',
@@ -203,7 +205,10 @@ final class Diagnostics
             return CheckResult::error(
                 'api',
                 __('Não foi possível falar com o PlugnRank', 'plugnrank'),
-                __('O servidor deste WordPress não conseguiu acessar o PlugnRank. A hospedagem ou um firewall pode estar bloqueando conexões de saída.', 'plugnrank'),
+                $this->withTechnicalDetail(
+                    __('O servidor deste WordPress não conseguiu acessar o PlugnRank. A hospedagem ou um firewall pode estar bloqueando conexões de saída.', 'plugnrank'),
+                    $status->errorMessage()
+                ),
                 [
                     __('Clique em Verificar novamente em alguns minutos.', 'plugnrank'),
                     __('Se continuar, peça à hospedagem para liberar conexões HTTPS de saída para app.plugnrank.com.', 'plugnrank'),
@@ -220,6 +225,18 @@ final class Diagnostics
                 __('Se continuar, fale com o suporte do PlugnRank.', 'plugnrank'),
             ]
         );
+    }
+
+    private function withTechnicalDetail(string $explanation, ?string $detail): string
+    {
+        if ($detail === null) {
+            return $explanation;
+        }
+
+        /* translators: %s: technical error message from the connection to PlugnRank. */
+        $technicalDetail = sprintf(__('Detalhe técnico: %s', 'plugnrank'), $detail);
+
+        return $explanation . ' ' . $technicalDetail;
     }
 
     private function connectionUrlCheck(string $connectionUrl): CheckResult
@@ -248,7 +265,7 @@ final class Diagnostics
     }
 
     /**
-     * @param  array{base_url: string, username: string, is_active: bool, last_validated_at: string|null, last_validation_error: string|null}  $connection
+     * @param  array{base_url: string, username: string|null, is_active: bool, last_validated_at: string|null, last_validation_error: string|null}  $connection
      */
     private function connectionValidationCheck(array $connection): CheckResult
     {

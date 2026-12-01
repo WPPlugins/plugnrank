@@ -216,15 +216,11 @@ final class AdminPage
 
     private function renderFeedback(): void
     {
-        $fixMessages = [
-            Fixes::PERMALINKS => __('Os links permanentes agora usam o nome do post.', 'plugnrank'),
-            Fixes::POSTS_PAGE => __('A página Blog foi definida como página de posts.', 'plugnrank'),
-            Fixes::SEARCH_VISIBILITY => __('O blog agora está visível para mecanismos de busca.', 'plugnrank'),
-        ];
+        $definitions = Fixes::definitions();
         $fixed = isset($_GET['plugnrank_fixed']) && is_string($_GET['plugnrank_fixed']) ? sanitize_key(wp_unslash($_GET['plugnrank_fixed'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect after a nonce-checked action.
 
-        if (isset($fixMessages[$fixed])) {
-            $this->printNotice('success', $fixMessages[$fixed]);
+        if (isset($definitions[$fixed])) {
+            $this->printNotice('success', $definitions[$fixed]['done']);
         }
 
         if (isset($_GET['plugnrank_saved'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect after a nonce-checked action.
@@ -234,13 +230,7 @@ final class AdminPage
 
     private function fixConfirmation(string $fix): string
     {
-        $confirmations = [
-            Fixes::PERMALINKS => __('Mudar os links permanentes para Nome do post? Os endereços atuais dos posts vão mudar.', 'plugnrank'),
-            Fixes::POSTS_PAGE => __('Criar (ou reutilizar) a página Blog e usá-la como página de posts?', 'plugnrank'),
-            Fixes::SEARCH_VISIBILITY => __('Permitir que mecanismos de busca indexem o blog?', 'plugnrank'),
-        ];
-
-        return $confirmations[$fix] ?? '';
+        return Fixes::definitions()[$fix]['confirm'] ?? '';
     }
 
     private function verdictTitle(string $verdict): string

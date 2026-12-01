@@ -23,6 +23,13 @@ final class ApiClient
 
     private const CACHE_SECONDS = 5 * MINUTE_IN_SECONDS;
 
+    /** Answers PlugnRank gave about the site; a missing or unreadable answer is requested again next time. */
+    private const DEFINITIVE_STATES = [
+        ApiResult::CONNECTED,
+        ApiResult::INVALID_KEY,
+        ApiResult::NOT_ENABLED,
+    ];
+
     public static function siteKey(): string
     {
         return Options::string(self::KEY_OPTION);
@@ -53,10 +60,14 @@ final class ApiClient
 
         $result = $this->requestStatus($siteKey);
 
-        set_transient(self::STATUS_CACHE_KEY, [
-            'state' => $result->state(),
-            'data' => $result->data(),
-        ], self::CACHE_SECONDS);
+        if (in_array($result->state(), self::DEFINITIVE_STATES, true)) {
+            set_transient(self::STATUS_CACHE_KEY, [
+                'state' => $result->state(),
+                'data' => $result->data(),
+            ], self::CACHE_SECONDS);
+        } else {
+            delete_transient(self::STATUS_CACHE_KEY);
+        }
 
         return $result;
     }
@@ -77,7 +88,7 @@ final class ApiClient
         ]);
 
         if (is_wp_error($response)) {
-            return new ApiResult(ApiResult::UNREACHABLE);
+            return ApiResult::unreachable($response->get_error_message());
         }
 
         $statusCode = (int) wp_remote_retrieve_response_code($response);

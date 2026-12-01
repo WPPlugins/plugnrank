@@ -4,7 +4,7 @@ Tags: seo, blog, diagnostics, plugnrank
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,11 @@ Terms of use: https://plugnrank.com/termos
 Privacy policy: https://plugnrank.com/privacidade
 
 == Changelog ==
+
+= 0.1.2 =
+* Fix: a temporary connection failure is no longer remembered for 5 minutes, and the error detail is shown.
+* Fix: no false "user does not exist" error when PlugnRank does not report a username.
+* Each automatic fix now always shows its confirmation and success message.
 
 = 0.1.1 =
 * Tested with WordPress 7.2.

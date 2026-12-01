@@ -27,13 +27,29 @@ final class ApiResult
     /** @var array<mixed> */
     private array $data;
 
+    private ?string $errorMessage;
+
     /**
      * @param  array<mixed>  $data
      */
-    public function __construct(string $state, array $data = [])
+    public function __construct(string $state, array $data = [], ?string $errorMessage = null)
     {
         $this->state = $state;
         $this->data = $data;
+        $this->errorMessage = $errorMessage;
+    }
+
+    /**
+     * A request that never got an answer from PlugnRank, with the transport error that stopped it.
+     */
+    public static function unreachable(string $errorMessage): self
+    {
+        return new self(self::UNREACHABLE, [], $errorMessage === '' ? null : $errorMessage);
+    }
+
+    public function errorMessage(): ?string
+    {
+        return $this->errorMessage;
     }
 
     public function state(): string
@@ -60,7 +76,7 @@ final class ApiResult
     }
 
     /**
-     * @return array{base_url: string, username: string, is_active: bool, last_validated_at: string|null, last_validation_error: string|null}|null
+     * @return array{base_url: string, username: string|null, is_active: bool, last_validated_at: string|null, last_validation_error: string|null}|null
      */
     public function connection(): ?array
     {
@@ -70,9 +86,11 @@ final class ApiResult
             return null;
         }
 
+        $username = $this->stringValue($connection, 'username');
+
         return [
             'base_url' => $this->stringValue($connection, 'base_url') ?? '',
-            'username' => $this->stringValue($connection, 'username') ?? '',
+            'username' => $username === '' ? null : $username,
             'is_active' => ($connection['is_active'] ?? false) === true,
             'last_validated_at' => $this->stringValue($connection, 'last_validated_at'),
             'last_validation_error' => $this->stringValue($connection, 'last_validation_error'),

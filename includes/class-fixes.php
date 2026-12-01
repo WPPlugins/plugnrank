@@ -33,6 +33,27 @@ final class Fixes
         return "{$action}_{$fix}";
     }
 
+    /**
+     * @return array<string, array{done: string, confirm: string}>
+     */
+    public static function definitions(): array
+    {
+        return [
+            self::PERMALINKS => [
+                'done' => __('Os links permanentes agora usam o nome do post.', 'plugnrank'),
+                'confirm' => __('Mudar os links permanentes para Nome do post? Os endereços atuais dos posts vão mudar.', 'plugnrank'),
+            ],
+            self::POSTS_PAGE => [
+                'done' => __('A página Blog foi definida como página de posts.', 'plugnrank'),
+                'confirm' => __('Criar (ou reutilizar) a página Blog e usá-la como página de posts?', 'plugnrank'),
+            ],
+            self::SEARCH_VISIBILITY => [
+                'done' => __('O blog agora está visível para mecanismos de busca.', 'plugnrank'),
+                'confirm' => __('Permitir que mecanismos de busca indexem o blog?', 'plugnrank'),
+            ],
+        ];
+    }
+
     public function handle(): void
     {
         $fix = isset($_POST['fix']) && is_string($_POST['fix']) ? sanitize_key(wp_unslash($_POST['fix'])) : '';
@@ -45,16 +66,18 @@ final class Fixes
 
         check_admin_referer(self::nonceAction($fix));
 
+        if (! array_key_exists($fix, self::definitions())) {
+            wp_die(esc_html__('Correção desconhecida.', 'plugnrank'), '', [
+                'response' => 400,
+            ]);
+        }
+
         if ($fix === self::PERMALINKS) {
             $this->usePostNamePermalinks();
         } elseif ($fix === self::POSTS_PAGE) {
             $this->assignPostsPage();
         } elseif ($fix === self::SEARCH_VISIBILITY) {
             update_option('blog_public', '1');
-        } else {
-            wp_die(esc_html__('Correção desconhecida.', 'plugnrank'), '', [
-                'response' => 400,
-            ]);
         }
 
         Diagnostics::forget();
